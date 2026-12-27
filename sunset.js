@@ -46,7 +46,8 @@ export function sunsetWalk(autoplay = true) {
     },
     seek(value) {
       touched = true;
-      hour = Math.max(9, Math.min(sunset, value));
+      // A range input may return a rounded maximum just below sunset.
+      hour = value >= sunset - 1e-6 ? sunset : Math.max(9, value);
       playing = false;
       anchor = null;
     },

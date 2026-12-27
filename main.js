@@ -2,11 +2,11 @@ import * as T from 'three';
 import {buildRoof} from './roof.js?v=3';
 import {installWalk} from './walk.js?v=3';
 import {buildSite} from './site.js?v=3';
-import {daylight,landscape} from './light.js?v=3';
+import {daylight,landscape} from './light.js?v=4';
 import {plant} from './garden.js?v=3';
 import {fieldSound} from './sound.js?v=3';
 
-import {sunsetWalk,sunset,startHour} from './sunset.js?v=3';
+import {sunsetWalk,sunset,startHour} from './sunset.js?v=4';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#scene');
@@ -175,7 +175,7 @@ $('#restore').onclick=toggleUI;
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){menu(false);if(document.body.classList.contains('quiet')&&!renderer.xr.isPresenting)toggleUI()}
   if(info.open || renderer.xr.isPresenting || e.ctrlKey || e.metaKey || e.altKey)return;
-  if(e.code==='Space' && !e.repeat && !e.target.closest('button,input,a')){
+  if(e.code==='Space' && !e.repeat && (e.target===sun || !e.target.closest('button,input,a'))){
     e.preventDefault();toggleSunset();
   }
   if(e.code==='KeyH')toggleUI();

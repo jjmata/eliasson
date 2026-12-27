@@ -61,3 +61,15 @@ test('first headset entry restarts autoplay and respects deliberate choices',()=
   assert.equal(day.hour,14.5);
   assert.equal(day.playing,false);
 });
+
+test('seeking to the rounded range maximum replays on the first press',()=>{
+  const t=sunsetWalk();
+  for (const max of [Number(sunset.toPrecision(15)), Math.fround(sunset)]) {
+    t.seek(max);
+    assert.equal(t.hour,sunset);
+    assert.equal(t.remaining,0);
+    t.toggle();
+    assert.equal(t.playing,true);
+    assert.equal(t.remaining,600000);
+  }
+});

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {sunPosition} from './sunset.js?v=3';
+import {sunPosition} from './sunset.js?v=4';
 
 const {smoothstep}=T.MathUtils;
 
