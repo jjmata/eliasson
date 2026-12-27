@@ -3,18 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Vertical Panorama Pavilion · Sonoma</title>
+<title>Unspoken Spaces · Architectural walks</title>
 <meta name="theme-color" content="#1f241e">
-<meta name="description" content="An independent, walkable WebXR study of the Vertical Panorama Pavilion by Olafur Eliasson and Sebastian Behmann, Studio Other Spaces.">
+<meta name="description" content="Explore four architectural studies of works by Olafur Eliasson and collaborators in a browser or on Quest.">
 <link rel="icon" href="aperture.svg">
-<link rel="stylesheet" href="viewer.css?v=3">
+<link rel="stylesheet" href="viewer.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="scene" aria-label="Interactive pavilion. Drag to look around. Use W, A, S, D or the arrow keys to walk."></canvas>
 <header>
   <div class="identity"><img src="aperture.svg" alt=""><div><h1>Vertical Panorama Pavilion</h1><span>Sonoma, California <b>·</b> 2022</span></div></div>
-  <nav>
+  <nav aria-label="Viewer controls">
+    <div class="collection">
+      <button id="browse" aria-expanded="false" aria-controls="spaces">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Spaces<svg class="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="spaces" hidden>
+        <small>Unspoken Spaces</small>
+        <div id="visits"></div>
+        <p>Quest · Squeeze the left grip for the next space</p>
+      </div>
+    </div>
     <button id="sound" aria-label="Turn on sound" title="Sound" aria-pressed="false">
       <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9a4.5 4.5 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg>
     </button>
@@ -30,10 +41,7 @@
         <svg viewBox="0 0 24 24"><path d="M19 10c0 4.5-7 11-7 11S5 14.5 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
         <span>Viewpoints</span><svg class="caret" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
       </button>
-      <div id="spots" hidden>
-        <button data-stop="0">Garden path</button><button data-stop="1">Under the canopy</button>
-        <button data-stop="2">The oculus</button><button data-stop="3">Tasting lounge</button>
-      </div>
+      <div id="spots" hidden></div>
     </div>
     <button id="play" type="button" aria-label="Pause sunset" title="Pause sunset" data-state="Pause">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" stroke-width="3"/><path class="start" d="m6 4 13 8-13 8Z" fill="currentColor"/><path class="replay" d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
@@ -50,19 +58,20 @@
 <div id="status" role="status" hidden></div>
 <dialog id="info">
   <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
-  <small>The Donum Estate, Sonoma</small>
-  <h2>Vertical Panorama Pavilion</h2>
-  <p>Studio Other Spaces<br>Olafur Eliasson &amp; Sebastian Behmann, 2022</p>
-  <p>Look up through 832 panes of glass. The colors form a calendar of the vineyard’s sunlight, wind, temperature and humidity. Watch the last three hours of a summer day in ten minutes. Pause to hold the light or replay at sunset.</p>
+  <small id="address"></small>
+  <h2></h2>
+  <p id="artist"></p>
+  <p id="story"></p>
   <h3>Quest 3</h3>
-  <p>Walk with the left stick. Turn with the right. Hold a trigger to aim at the path, then release to teleport. Squeeze the right grip to pause, resume or replay sunset. Use X and A for manual time changes. Y and B cycle through viewpoints.</p>
+  <p>Squeeze the <strong>left grip</strong> to visit the next space. Y and B move between viewpoints. Walk with the left stick and turn with the right. Hold either trigger to aim, then release on a white ring to teleport.</p>
+  <p>Squeeze the <strong>right grip</strong> to pause, resume or replay the ten-minute sunset. Use X and A to change the time manually.</p>
   <h3>Screen</h3>
-  <p>Press Space or use the sunset control to pause, resume or replay. Moving the slider pauses playback. Drag to look. Walk with WASD or the arrow keys. On touchscreens, hold one finger down and slide a second to walk. Press H to hide the controls.</p>
-  <p class="credit">An independent interpretation based on published plans and photographs. The site, glass layout and light are approximations.</p>
+  <p>Choose Spaces or press N for the next walk. Use 1–4 for viewpoints. Drag to look around. Walk with WASD or the arrow keys. On touchscreens, hold one finger down and slide a second to walk. Space controls sunset. H hides the controls.</p>
+  <p class="credit">An independent interpretation based on published project references. The architecture, surroundings and light are approximations.</p>
   <div class="links"><a href="https://www.studiootherspaces.net/project/vertical_panorama.html" target="_blank" rel="noopener">Original project</a><a href="https://github.com/jjmata/eliasson" target="_blank" rel="noopener">Source code</a></div>
 </dialog>
-<div id="loader"><img src="aperture.svg" alt=""><p>Loading the pavilion…</p></div>
+<div id="loader"><img src="aperture.svg" alt=""><p>Preparing your walk…</p></div>
 <script type="module">
-import('./main.js?v=4').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
+import('./main.js?v=5').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
 </script>
 </body></html>

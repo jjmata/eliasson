@@ -59,7 +59,10 @@ function solarFilter(renderer){
       renderer.xr.enabled=xr;
     }
   }
-  return {paint,u,v,texture:map.texture};
+  return {paint,u,v,texture:map.texture,dispose(){
+    screen.children.forEach(layer=>layer.material.dispose());
+    map.dispose();
+  }};
 }
 
 export function daylight(scene,renderer) {
@@ -145,7 +148,7 @@ export function daylight(scene,renderer) {
       lastShadow=hour;
     }
   }
-  return {glazing,set,direction,tint,outdoor};
+  return {glazing,set,direction,tint,outdoor,dispose:filter.dispose};
 }
 
 export function landscape(scene,light,textures) {

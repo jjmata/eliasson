@@ -1,51 +1,34 @@
 import * as T from 'three';
-import {buildRoof} from './roof.js?v=3';
-import {installWalk} from './walk.js?v=3';
-import {buildSite} from './site.js?v=3';
-import {daylight,landscape} from './light.js?v=4';
-import {plant} from './garden.js?v=3';
-import {fieldSound} from './sound.js?v=3';
-
+import {installWalk} from './walk.js?v=5';
+import {fieldSound} from './sound.js?v=5';
 import {sunsetWalk,sunset,startHour} from './sunset.js?v=4';
+import {spaces,destination,linkTo} from './spaces.js?v=5';
+import {prepare,transition,unload} from './tour.js?v=5';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#scene');
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false});
-renderer.setClearColor(0xd4e3eb);
+renderer.setClearColor(0x080a09);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.xr.setFramebufferScaleFactor(1);
 renderer.xr.setFoveation(.5);
-const scene=new T.Scene();
+const travelers=new T.Group();
 const rig=new T.Group();
-const camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.035,260);
-rig.add(camera);scene.add(rig);
-const views=[
-  [-12.62,3.56,-1.16,.115],
-  [-5.36,.13,-1.489,.205],
-  [0,-1.42,-Math.PI,1.38],
-  [0,-.8,-3.05,.023]
-];
+const camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.035,650);
+camera.position.y=1.62;
+rig.add(camera);
+const shade=transition();
+travelers.add(rig,shade);
 const params=new URL(location.href).searchParams;
-let activeView=Number(params.get('view')??1);
-if(!views[activeView])activeView=1;
-const start=views[activeView];
+const initial=destination(location.href);
+$('#loader p').textContent='Opening '+spaces[initial.index].title+'…';
+let world=await prepare(initial.index,renderer);
+let activeView=initial.view, home=activeView;
+world.scene.add(travelers);
+const start=world.site.views[activeView];
 rig.position.set(start[0],0,start[1]);
-camera.position.set(0,1.62,0);
 camera.rotation.set(start[3],start[2],0,'YXZ');
-camera.layers.enable(0);
-const loader=new T.TextureLoader();
-async function texture(url){
-  const result=await loader.loadAsync(url);
-  result.colorSpace=T.SRGBColorSpace;
-  return result;
-}
-const [valley,oak,gravel]=await Promise.all(['carneros.webp','oak.webp','gravel.webp'].map(texture));
-const light=daylight(scene,renderer);
-landscape(scene,light,{valley,oak});
-const roof=buildRoof(scene);
-const site=buildSite(scene,light.glazing,roof,{gravel});
-const garden=plant(scene,site.ground,site.clear,light.outdoor);
 const sound=fieldSound();
 const sun=$('#sun'),vr=$('#vr'),spots=$('#spots'),info=$('#info');
 const time=sunsetWalk(params.get('sunset')!=='0');
@@ -83,7 +66,7 @@ function showTime(){
 }
 function refresh(force=false){
   if(time.hour!==lastRendered || force){
-    light.set(time.hour,roof,force || !time.playing);
+    world.light(time.hour,force || !time.playing);
     lastRendered=time.hour;
   }
   showTime();
@@ -111,20 +94,145 @@ sun.onkeydown=e=>{
   }
 };
 document.addEventListener('visibilitychange',()=>time.suspend());
-refresh(true);
-roof.capture(renderer);
-const hint=$('#hint');
-if(/Oculus|Quest/i.test(navigator.userAgent))hint.textContent='Right grip for sunset  ·  Left stick to walk  ·  Trigger to teleport';
+
+const hint=$('#hint'), browse=$('#browse'), panel=$('#spaces');
+if(/Oculus|Quest/i.test(navigator.userAgent))hint.textContent='Left grip for next space  ·  Right grip for sunset  ·  Trigger to teleport';
 else if(matchMedia('(pointer:coarse)').matches)hint.textContent='Drag to look  ·  Slide a second finger to walk';
 const fade=()=>hint.classList.add('fade');
-function menu(open){spots.hidden=!open;$('#location').setAttribute('aria-expanded',String(open));}
-const walk=installWalk({renderer,scene,rig,camera,canvas,...site,
+function menu(open){
+  spots.hidden=!open;
+  $('#location').setAttribute('aria-expanded',String(open));
+}
+function directory(open){
+  panel.hidden=!open;
+  browse.setAttribute('aria-expanded',String(open));
+}
+const links=spaces.map((space,i)=>{
+  const a=document.createElement('a');
+  a.href=linkTo(location.href,i);
+  const number=document.createElement('i'), title=document.createElement('em'), city=document.createElement('span');
+  number.textContent=String(i+1).padStart(2,'0');
+  title.textContent=space.title;
+  city.textContent=space.place+' · '+space.year;
+  title.append(city);
+  a.append(number,title);
+  $('#visits').append(a);
+  a.onclick=e=>{
+    if(e.metaKey||e.shiftKey||e.ctrlKey||e.altKey)return;
+    e.preventDefault();
+    directory(false);
+    visit(i,space.initial,'pushState');
+  };
+  return a;
+});
+browse.onclick=()=>{menu(false);directory(panel.hidden)};
+function markView(){
+  [...spots.children].forEach((b,i)=>{
+    if(i===activeView)b.setAttribute('aria-current','true');
+    else b.removeAttribute('aria-current');
+  });
+}
+function identify(){
+  const {space,site,index}=world;
+  document.title=space.title+' · '+space.place.split(',')[0];
+  $('h1').textContent=$('#info h2').textContent=space.title;
+  $('.identity span').textContent=space.place+'  ·  '+space.year;
+  canvas.setAttribute('aria-label',space.title+'. Drag to look around. Use WASD or the arrow keys to walk.');
+  $('#address').textContent=space.address;
+  $('#artist').textContent=space.by+', '+space.year;
+  $('#story').textContent=space.text;
+  $('.links a').href=space.source;
+  links.forEach((a,i)=>{
+    if(i===index)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  spots.replaceChildren(...site.labels.map((label,i)=>{
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.dataset.stop=i;
+    button.onclick=()=>setView(i);
+    return button;
+  }));
+  markView();
+  sound.space(space.id);
+}
+identify();
+
+let change=null,queued=null;
+function visit(index,view=spaces[index].initial,historyMode='replaceState'){
+  if(change){
+    queued={index,view,historyMode};
+    return;
+  }
+  if(index===world.index){
+    home=view;
+    setView(view,historyMode);
+    return;
+  }
+  directory(false);
+  menu(false);
+  change={index,view,historyMode};
+  time.suspend();
+  // Fetch the small module before fading. Keep tracking the current space
+  // while offline or on a slow connection.
+  spaces[index].load().then(()=>change.loaded=true).catch(failed);
+}
+function failed(error){
+  console.error(error);
+  change=null;
+  renderer.shadowMap.type=world.shadowType;
+  renderer.shadowMap.needsUpdate=true;
+  notify('Could not open that space. Check your connection and try again.');
+}
+function nextSpace(){
+  const from=queued?.index??change?.index??world.index;
+  visit((from+1)%spaces.length);
+}
+function switchFrame(delta){
+  const alpha=shade.material.uniforms.alpha;
+  if(change?.loaded){
+    if(alpha.value<1)alpha.value=Math.min(1,alpha.value+delta/.18);
+    else if(!change.building){
+      change.building=true;
+      prepare(change.index,renderer).then(w=>change.prepared=w).catch(failed);
+    }else if(change.prepared){
+      const {prepared,view,historyMode}=change;
+      const outgoing=world;
+      world=prepared;
+      // Detach the rig before disposing the outgoing world's GPU resources.
+      world.scene.add(travelers);
+      unload(outgoing);
+      home=view;
+      change=null;
+      identify();
+      setView(view,historyMode);
+      lastRendered=-1;
+      renderer.shadowMap.needsUpdate=true;
+    }
+  }else{
+    alpha.value=Math.max(0,alpha.value-delta/.32);
+  }
+  shade.visible=alpha.value>0;
+  if(!change && queued){
+    const next=queued;
+    queued=null;
+    visit(next.index,next.view,next.historyMode);
+  }
+}
+window.addEventListener('popstate',()=>{
+  const {index,view}=destination(location.href);
+  visit(index,view,null);
+});
+const walk=installWalk({renderer,scene:travelers,rig,camera,canvas,
+  resolve:(...args)=>world.site.resolve(...args),
+  teleportTarget:(x,z)=>world.site.teleportTarget(x,z),
+  onSpace:nextSpace,
   onSunset:toggleSunset,onStep:sound.walk,onTime:moveTime,onView:offset=>setView(activeView+offset),
   onState(value){
     if(value==='moving')fade();
     if(value==='entered'){
       time.enterVR();
-      menu(false);document.body.classList.add('quiet');
+      menu(false);directory(false);document.body.classList.add('quiet');
       $('#restore').hidden=true;
     }
     if(value==='ended'){
@@ -151,16 +259,21 @@ $('#sound').onclick=()=>{userMuted=sound.active;enableAudio(!sound.active)};
 $('#about').onclick=()=>info.showModal();
 $('#close').onclick=()=>info.close();
 info.onclick=e=>{if(e.target===info && (e.clientX<info.getBoundingClientRect().left || e.clientX>info.getBoundingClientRect().right))info.close()};
-$('#location').onclick=()=>menu(spots.hidden);
+$('#location').onclick=()=>{directory(false);menu(spots.hidden)};
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('.station'))menu(false);
+  if(!e.target.closest('.collection'))directory(false);
 });
-function setView(index){
+
+function setView(index,historyMode='replaceState'){
+  const views=world.site.views;
   activeView=(index+views.length)%views.length;
-  walk.snapTo(...views[activeView]);menu(false);fade();
-}
-for(const btn of spots.querySelectorAll('button')){
-  btn.onclick=()=>setView(+btn.dataset.stop);
+  walk.snapTo(...views[activeView]);
+  if(historyMode && !queued){
+    const url=linkTo(location.href,world.index,activeView);
+    if(location.href!==url)history[historyMode](null,'',url);
+  }
+  markView();menu(false);fade();
 }
 $('#full').hidden=!document.fullscreenEnabled;
 $('#full').onclick=async()=>{
@@ -173,13 +286,14 @@ function toggleUI(){
 }
 $('#restore').onclick=toggleUI;
 window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){menu(false);if(document.body.classList.contains('quiet')&&!renderer.xr.isPresenting)toggleUI()}
+  if(e.key==='Escape'){directory(false);menu(false);if(document.body.classList.contains('quiet')&&!renderer.xr.isPresenting)toggleUI()}
   if(info.open || renderer.xr.isPresenting || e.ctrlKey || e.metaKey || e.altKey)return;
   if(e.code==='Space' && !e.repeat && (e.target===sun || !e.target.closest('button,input,a'))){
     e.preventDefault();toggleSunset();
   }
   if(e.code==='KeyH')toggleUI();
-  if(e.code==='KeyR')setView(views.indexOf(start));
+  if(e.code==='KeyR')setView(home);
+  if(e.code==='KeyN'&&!e.repeat)nextSpace();
   if(e.key==='['||e.key===']')moveTime(e.key==='['?-.5:.5);
   if(/^[1-4]$/.test(e.key))setView(+e.key-1);
 });
@@ -194,16 +308,29 @@ vr.onclick=async()=>{
 };
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();notify('Graphics paused. Waiting for the browser to recover…')});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
+
 let last=0,ready=false;
 renderer.setAnimationLoop(now=>{
   const delta=Math.max(0,Math.min((now-last)*.001,.075));last=now;
   if(!info.open)walk.update(delta);
   const session=renderer.xr.getSession();
-  if(!ready || (session ? session.visibilityState!=='visible' : document.hidden))time.suspend();
+  if(!ready || change || (session ? session.visibilityState!=='visible' : document.hidden))time.suspend();
   else time.sample(performance.now());
-  refresh();
-  garden.update(now*.001);
-  renderer.render(scene,camera);
+  switchFrame(delta);
+  // Keep the head up to date during a change without drawing the old world
+  // under a fully opaque transition or refreshing the wrong shadow type.
+  if(change?.building){
+    renderer.clear();
+    return;
+  }
+  // Keep the fade and the controller arc out of water and glass probes.
+  const overlay=travelers.visible;
+  travelers.visible=false;
+  try{
+    refresh(lastRendered<0);
+    world.site.update?.(now*.001,camera);
+  }finally{travelers.visible=overlay}
+  renderer.render(world.scene,camera);
   if(!ready){
     ready=true;vr.disabled=false;
     $('#loader').classList.add('ready');

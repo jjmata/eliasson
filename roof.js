@@ -341,6 +341,7 @@ export function buildRoof(scene) {
     cube.update(renderer,scene);
     uniforms.landscapeProbe.value=probe.texture;
     uniforms.reflectionMix.value=1;
+    return probe;
   }
   return {frame,glass,columns,facets,ribs:steel.ribs,updateSun,capture};
 }

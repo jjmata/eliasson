@@ -1,35 +1,61 @@
-# Eliasson · Vertical Panorama Pavilion
+# Unspoken Spaces
 
-[Walk through Sonoma](https://jjmata.github.io/eliasson/) in a desktop browser, on a phone, or in Meta Quest Browser.
+Four independent, open-source architectural studies for Meta Quest Browser, desktop and touch. Follow a link below or choose **Spaces** in the viewer.
 
-An independent open-source study of the 2022 Vertical Panorama Pavilion at The Donum Estate in California, designed by **Studio Other Spaces — Olafur Eliasson and Sebastian Behmann** with Signum Architecture as local architect. This is an unofficial interpretation and has no affiliation with the artists, studio or estate.
+| Walk | Location | What you can visit |
+| --- | --- | --- |
+| [Vertical Panorama Pavilion](https://jjmata.github.io/eliasson/) | Sonoma, California · 2022 | The approach, colored canopy, oculus and lounge |
+| [Fjordenhus](https://jjmata.github.io/eliasson/?space=fjordenhus) | Vejle, Denmark · 2018 | The bridge, two public halls and the water court |
+| [Your rainbow panorama](https://jjmata.github.io/eliasson/?space=rainbow) | Aarhus, Denmark · 2011 | The entire rooftop loop above ARoS |
+| [Harpa Concert Hall](https://jjmata.github.io/eliasson/?space=harpa) | Reykjavík, Iceland · 2011 | One foyer level, the glass façade, the foot of the grand stair and the harbour window |
+
+## Visiting on Quest
+
+Open a link in Meta Quest Browser and choose **Enter VR**. Stay within your physical play area. The browser's system controls exit VR.
+
+| Controller | Action |
+| --- | --- |
+| **Left grip** | Squeeze once to change buildings. After Harpa you return to Sonoma without leaving VR. |
+| **Right grip** | Pause, resume or replay sunset |
+| Y / B | Previous / next viewpoint in the current building |
+| X / A | Earlier / later light |
+| Left / right stick | Walk / turn by 30° |
+| Either trigger | Hold to aim and release on a white ring to teleport |
+
+## Visiting on a screen
+
+Use **Spaces** to go straight to a building or **N** to advance. Choose **Viewpoints** or press **1–4** for a new position. The address bar follows the selected viewpoint so you can share a link. Drag to look around. Walk with WASD or the arrow keys and use Shift for a faster pace. On a touchscreen, hold the first finger in place and slide a second one to walk. H hides or shows controls. R returns to the entry viewpoint. Sound is optional.
 
 ## Ten minutes to sunset
 
-The last three hours of a representative August day play once at 18× speed, from about 4:50 pm to 7:50 pm. The sequence starts over on first entering VR unless you’ve already adjusted playback. It holds the last light until you replay it.
+The same three hours of light play at 18× speed in each space, starting around 4:50 pm. Switching spaces keeps the time and playback state. The first entry into VR restarts the sequence unless you have already adjusted playback. The final light holds until you replay it.
 
-Squeeze the **right grip** on Quest, press **Space** on the canvas, or use the **Sunset** button to pause, resume or replay. Changing the hour manually pauses playback. To start in the original [daylight view](https://jjmata.github.io/eliasson/?sunset=0), add `?sunset=0` to the URL.
-
-## Visiting
-
-On Quest 3, open the HTTPS link directly in Meta Quest Browser and choose **Enter VR**. Stay within your physical play area. Hold either trigger to aim at the ground, then release on a white ring to teleport. Use the left stick to walk and the right stick to turn 30 degrees. X moves the sun earlier and A moves it later. Y and B cycle through the viewpoints. Exit using the browser's system controls.
-
-On a screen, drag to look around. Walk with WASD or the arrow keys and use Shift for a faster pace. On touch devices, hold the first finger in place and slide a second one to walk. Use the viewpoints menu or keys 1–4 to visit the [garden](https://jjmata.github.io/eliasson/?view=0), [canopy](https://jjmata.github.io/eliasson/?view=1), [oculus](https://jjmata.github.io/eliasson/?view=2) and [lounge](https://jjmata.github.io/eliasson/?view=3). H hides or shows controls. R returns to the starting point. Bracket keys move the light in half-hour steps. Sound is optional.
+Use **Sunset**, Space on the canvas or the right grip to pause, resume or replay. Changing the time manually pauses playback. Bracket keys step by half an hour. For daylight use [Sonoma at 2:30 pm](https://jjmata.github.io/eliasson/?sunset=0) or add `&sunset=0` to any of the other three links.
 
 ## Building and hosting
 
 The root is a static site. Run `python3 -m http.server 8000` in the repository and visit localhost on a development computer. Use an HTTPS origin for immersive access from a headset. No package installation, API credentials, tracking or outside asset requests are needed.
 
-- `roof.js` constructs the 14.5 m canopy, 832 glass panels, 12 supports and intertwined steel ribs.
+- `spaces.js` maps URLs to the four walks. `tour.js` loads each scene on demand and releases its graphics resources when you leave. The WebXR session and controller bindings persist across scenes.
+- `fjord.js` builds the brick shells, footbridges, foyer sculptures and the harbour reflection. `rainbow.js` models the glazed ring and the city below. `harpa.js` builds the faceted wall, mirrors, landing and port. `north.js` supplies the sky and shadows for these three studies.
+- `sonoma.js` assembles the pavilion. `roof.js` constructs the 14.5 m canopy, 832 glass panels, 12 supports and intertwined steel ribs.
 - `light.js` renders the glass and steel into a shared light filter on the GPU. The filter and opaque shadows are updated at staggered intervals during playback. A single interior reflection probe is captured at startup.
 - `site.js` generates the clay retaining walls, hillside, furniture and collision boundaries from a floor plan in meters. `garden.js` builds the planting and wind animation.
 - `walk.js` handles WebXR, room-scale poses, teleport, snap turns, desktop and touch. `sound.js` synthesizes wind and footsteps locally.
-- `sunset.js` computes the sun position and playback time. Run `node --test sunset.test.mjs` with Node 22 or newer to check the timeline.
+- `sunset.js` computes the sun position and playback time. Run `node --test *.test.mjs` with Node 22.15+ or 24+ to check links, the timeline, geometry, movement and simulated controller input.
 - `main.js` connects these to the viewer.
 
 ## Interpretation and references
 
-The walks are level for comfort in VR. Seating, aperture, brick courses, approach, color ordering and relative heights are estimates based on published material. The sun approximates a summer day in Sonoma. The landscape, oak and gravel are generated visual assets. This isn't a measured scan of the estate or a physical daylight simulation.
+The walks are unofficial interpretations with level walking surfaces for VR comfort. Geometry, materials, artwork details and surrounding cities are approximations based on published references. All four scenes share an artistic light cycle based on Sonoma in August. Sun angles and times are illustrative in Denmark and Iceland. The Sonoma landscape, oak and gravel are generated visual assets. This project is independent of the artists, studios and venues.
+
+- [Fjordenhus](https://www.studiootherspaces.net/project/fjordenhus.html) by Olafur Eliasson and Sebastian Behmann with Studio Olafur Eliasson. The ground floor includes studies of [Meridian](https://www.fjordenhus.dk/en/meridian/) and [Fjord vortex](https://www.fjordenhus.dk/en/fjord-vortex/).
+- [Your rainbow panorama](https://www.aros.dk/en/aros-collection/olafur-eliasson-your-rainbow-panorama-2011/) by Olafur Eliasson at ARoS. See also [the museum’s geometry notes](https://www.aros.dk/media/3181/kunst-matematik2.pdf).
+- [Harpa façades](https://www.studiootherspaces.net/project/facades-of-harpa.html) by Olafur Eliasson and Studio Olafur Eliasson with Henning Larsen Architects, with geometry developed by Einar Thorsteinn.
+
+### Vertical Panorama Pavilion
+
+Studio Other Spaces (Olafur Eliasson and Sebastian Behmann) with Signum Architecture as local architect at The Donum Estate.
 
 - [Studio Other Spaces — project, plans and photography](https://www.studiootherspaces.net/project/vertical_panorama.html)
 - [The Donum Estate — artistic concept](https://www.thedonumestate.com/art/artists/43/studio-other-spaces)
