@@ -17,7 +17,7 @@ function floor(x,z){
 function wallHeight(x,z) {
   const north=1-smoothstep(z-path(x),-.48,.48);
   const open=north*(1-smoothstep(x,-5.9,-1.5))+(1-north)*smoothstep(x,2.5,5.65);
-  const height=1.29-.24*smoothstep(z,2.8,5.4)+.04*sin(.67*x+z);
+  const height=1.29-.36*smoothstep(z,2.8,5.4)+.04*sin(.67*x+z);
   return (height-.98*open)*(1-smoothstep(abs(x),7,15.98));
 }
 export function ground(x,z){
@@ -25,8 +25,8 @@ export function ground(x,z){
   const rise=wallHeight(x,z);
   const a=smoothstep(edge,.035,.14), b=smoothstep(edge,.06,2.4);
   const noise=sin(x*.83-z*.47)*.069+.052*sin(z*1.17+x*.92)+.029*sin(3*x+.73*z);
-  return a*max(-.042,rise-.058)+b*(noise+.10-.22*smoothstep(z,3,10))-
-    max(0,r-9)*(.145+.183*smoothstep(z,1,12))*smoothstep(edge,.27,4.9)-.009;
+  return a*max(-.042,rise-.058)+b*(noise+.10-.4*smoothstep(z,3,8))-
+    max(0,r-9)*(.166+.24*smoothstep(z,1,12))*smoothstep(edge,.27,4.9)-.009;
 }
 function clayTexture(){
   const el=document.createElement('canvas');el.width=el.height=384;
@@ -35,7 +35,7 @@ function clayTexture(){
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   for(let y=0;y<384;y++)for(let x=0;x<384;x++){
     const i=(y*384+x)*4;
-    const c=224+22*(rand()-.5)+3*sin(.7*x)+2*sin(.3*y+.17*x)+4*sin(.08*x+3*sin(y*.025))-(rand()<.011?rand()*88:0);
+    const c=229+43*(rand()-.5)+3*sin(.7*x)+2*sin(.3*y+.17*x)+4*sin(.08*x+3*sin(y*.025))-(rand()<.011?rand()*88:0);
     pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=c;pixels.data[i+3]=255;
   }
   g.putImageData(pixels,0,0);
@@ -86,10 +86,22 @@ function walls(scene,glazing) {
     for(let j=0;j<N;j++){
       const offset=.03+sin(i*.82+j*.055)*.005;
       const c=col.clone().multiplyScalar((.91+sin(i*22.45+j*49.1)*.068+.034*cos(i*.37-j*1.3))*(j===0?.85:1));
-      block(x+dx*offset,h*(j+.5)-(j===0?.015:0),z+dz*offset,w*.966,h-.005+(j===0?.029:0),.13,rot+.078+.032*sin(i*.26),c);
+      block(x+dx*offset,h*(j+.5)-(j===0?.015:0),z+dz*offset,w*.938,h-.008+(j===0?.029:0),.13,rot+.173+.043*sin(i*.26),c);
     }
   }
-  const surface=glazing(new T.MeshStandardMaterial({map:clay,bumpMap:clay,bumpScale:.002,roughness:.81}));
+  // Mortar recesses, weathered reveals and darkening near the path.
+  const surface=glazing(new T.MeshStandardMaterial({map:clay,bumpMap:clay,bumpScale:.0035,roughness:.70}));
+  const applyGlass=surface.onBeforeCompile;
+  surface.onBeforeCompile=shader=>{
+    applyGlass(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 seam=min(vMapUv,1.-vMapUv);
+      float wallOcclusion=mix(.49,1.,smoothstep(-.02,.24,pavilionXYZ.y));
+      wallOcclusion*=.76+.24*smoothstep(.0,.008,seam.y);
+      wallOcclusion*=.77+.23*smoothstep(.0,.045,seam.x);
+      diffuseColor.rgb*=wallOcclusion;
+    `);
+  };
   const line=new T.InstancedMesh(brick,surface,instances.length);
   line.name='Stacked clay • retaining wall';
   instances.forEach(([m,c],i)=>{line.setMatrixAt(i,m);line.setColorAt(i,c);});
@@ -98,7 +110,7 @@ function walls(scene,glazing) {
 
 function surface(scene,glazing,gravel) {
   gravel.wrapS=gravel.wrapT=T.RepeatWrapping;gravel.anisotropy=8;
-  const base=new T.PlaneGeometry(1,1,310,228);
+  const base=new T.PlaneGeometry(1,1,234,160);
   base.rotateX(-PI/2);
   const pos=base.getAttribute('position'),uv=base.getAttribute('uv');
   const colors=[];
@@ -108,11 +120,13 @@ function surface(scene,glazing,gravel) {
     const d=floor(x,z),r=hypot(x,z),y=ground(x,z);
     pos.setXYZ(i,x,y,z);
     uv.setXY(i,x*.502,z*.502);
-    const c=new T.Color(0xfff3e2);
-    const earth=new T.Color(0x875338).lerp(new T.Color(0xbaa773),smoothstep(r,7,16)*.82);
+    const c=new T.Color(0xffeedc);
+    const earth=new T.Color(0x986046).lerp(new T.Color(0xbaa773),smoothstep(r,7,16)*.82);
     const v=.94+.045*cos(x*4+sin(z*3))+.034*sin(9*z-3*x)+.03*cos(16*x+21*z);
     c.lerp(earth,smoothstep(d,.005,.094));
     c.multiplyScalar(v*(.63+.37*smoothstep(abs(d),.0,.38))*(1-.16*(1-smoothstep(r,3,7.4))));
+    const tableAO=hypot(x,z-tasting);
+    c.multiplyScalar(.96-.34*smoothstep(tableAO,1.34,1.96)*(1-smoothstep(tableAO,2.24,2.82)));
     colors.push(c.r,c.g,c.b);
   }
   base.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -123,6 +137,16 @@ function surface(scene,glazing,gravel) {
 
 function furniture(scene,glazing,obstacles){
   const mat=glazing(new T.MeshStandardMaterial({roughness:.84,vertexColors:true,side:T.DoubleSide}));
+  const shade=mat.onBeforeCompile;
+  mat.onBeforeCompile=shader=>{
+    shade(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 coord=(pavilionXYZ.xz+pavilionXYZ.y*vec2(1.,-.72))*460.;
+      float fuzz=fract(52.982*fract(dot(floor(coord),vec2(.0671,.00584))));
+      diffuseColor.rgb*=.86+.28*fuzz;
+      diffuseColor.rgb*=.68+.32*smoothstep(.43,.58,pavilionXYZ.y)+.24*(1.-smoothstep(.28,.45,pavilionXYZ.y));
+    `);
+  };
   const p=[],n=[],col=[],idx=[];
   function add(geo,color,x,y,z,phi=0,tilt=0,scale=[1,1,1]){
     geo.scale(...scale);geo.rotateX(tilt);geo.rotateY(phi);geo.translate(x,y,z);
@@ -180,8 +204,8 @@ function furniture(scene,glazing,obstacles){
     }
     for(let j=-1;j<2;j++){
       const angle=a+j*.273, [x,z]=point(angle,2.30);
-      const color=new T.Color(j===0&&s===2?0x755e56:seatColor).multiplyScalar(1.19+.11*sin(32*a+j));
-      add(new T.SphereGeometry(1,16,12),color,x,.672+.019*cos(a+j),z,angle,.16,[.346,.327,.186]);
+      const color=new T.Color(j===0&&s===2?0x755e56:seatColor).multiplyScalar(1.35+.19*sin(32*a+j));
+      add(new T.SphereGeometry(1,24,16),color,x,.672+.019*cos(a+j),z,angle,.16,[.336,.298,.191]);
     }
   }
   table(-.84,tasting+.35,.415,.416);table(.79,tasting+.34,.446,.425);

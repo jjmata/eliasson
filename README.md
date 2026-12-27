@@ -6,7 +6,7 @@ An independent open-source study of the 2022 Vertical Panorama Pavilion at The D
 
 ## Visiting
 
-On Quest 3, open the HTTPS link directly in Meta Quest Browser and choose **Enter VR**. Stay within your physical play area. Hold either trigger to aim at the ground, then release on a white ring to teleport. Use the left stick to walk and the right stick to turn 30 degrees. X moves the sun earlier and A moves it later. Exit using the browser's system controls.
+On Quest 3, open the HTTPS link directly in Meta Quest Browser and choose **Enter VR**. Stay within your physical play area. Hold either trigger to aim at the ground, then release on a white ring to teleport. Use the left stick to walk and the right stick to turn 30 degrees. X moves the sun earlier and A moves it later. Y and B cycle through the viewpoints. Exit using the browser's system controls.
 
 On a screen, drag to look around. Walk with WASD or the arrow keys and use Shift for a faster pace. On touch devices, hold the first finger in place and slide a second one to walk. Use the viewpoints menu or keys 1–4 to visit the [garden](https://jjmata.github.io/eliasson/?view=0), [canopy](https://jjmata.github.io/eliasson/?view=1), [oculus](https://jjmata.github.io/eliasson/?view=2) and [lounge](https://jjmata.github.io/eliasson/?view=3). H hides or shows controls. R returns to the starting point. Bracket keys move the light in half-hour steps. Sound is optional.
 
@@ -15,7 +15,7 @@ On a screen, drag to look around. Walk with WASD or the arrow keys and use Shift
 The root is a static site. Run `python3 -m http.server 8000` in the repository and visit localhost on a development computer. Use an HTTPS origin for immersive access from a headset. No package installation, API credentials, tracking or outside asset requests are needed.
 
 - `roof.js` constructs the 14.5 m canopy, 832 glass panels, 12 supports and intertwined steel ribs.
-- `light.js` projects the same mesh into a light-space texture when the sun moves. Opaque shadow maps are also updated only on those changes.
+- `light.js` projects the same mesh into a light-space texture when the sun moves. Opaque shadow maps are also updated only on those changes. A single interior reflection probe is captured at startup.
 - `site.js` generates the clay retaining walls, hillside, furniture and collision boundaries from a floor plan in meters. `garden.js` builds the planting and wind animation.
 - `walk.js` handles WebXR, room-scale poses, teleport, snap turns, desktop and touch. `sound.js` synthesizes wind and footsteps locally.
 - `main.js` connects these to the viewer.

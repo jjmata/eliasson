@@ -51,7 +51,7 @@
   <p>Studio Other Spaces<br>Olafur Eliasson &amp; Sebastian Behmann, 2022</p>
   <p>Look up through 832 panes of glass. The colors form a calendar of the vineyard’s sunlight, wind, temperature and humidity. Move the sun to watch their light cross the walls.</p>
   <h3>Quest 3</h3>
-  <p>Walk with the left stick. Turn with the right. Hold a trigger to aim at the path, then release to teleport. Use X and A to move the sun.</p>
+  <p>Walk with the left stick. Turn with the right. Hold a trigger to aim at the path, then release to teleport. Use X and A to move the sun. Y and B cycle through viewpoints.</p>
   <h3>Screen</h3>
   <p>Drag to look. Walk with WASD or the arrow keys. On touchscreens, hold one finger down and slide a second to walk. Press H to hide the controls.</p>
   <p class="credit">An independent interpretation based on published plans and photographs. The site, glass layout and light are approximations.</p>
@@ -59,6 +59,6 @@
 </dialog>
 <div id="loader"><img src="aperture.svg" alt=""><p>Loading the pavilion…</p></div>
 <script type="module">
-import('./main.js').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
+import('./main.js?v=2').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
 </script>
 </body></html>

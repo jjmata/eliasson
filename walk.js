@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // presentation. The headset owns the camera, including eye height and pitch.
 export function installWalk({
   renderer, scene, camera, rig, canvas, resolve, teleportTarget,
-  onStep = () => {}, onTime = () => {}, onState = () => {},
+  onStep = () => {}, onView = () => {}, onTime = () => {}, onState = () => {},
 }) {
   const xr = renderer.xr;
   xr.enabled = true;
@@ -188,6 +188,9 @@ export function installWalk({
       const time = !!pad.buttons[4]?.pressed;
       if (time && !latch.time) onTime(source.handedness === 'left' ? -1 : 1);
       latch.time = time;
+      const change = !!pad.buttons[5]?.pressed;
+      if (change && !latch.change) onView(source.handedness === 'left' ? -1 : 1);
+      latch.change = change;
     }
     return [side, forward];
   }

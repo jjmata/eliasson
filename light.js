@@ -77,9 +77,9 @@ export function daylight(scene,renderer) {
     const warmth=clamp((.8-direction.y)*1.85,0,1);
     tint.set(0xfff7e6).lerp(new T.Color(0xffac66),warmth);
     sun.color.copy(tint);
-    sun.intensity=3.05+warmth*.27;
+    sun.intensity=3.57+warmth*.29;
     skyFill.color.set(0xe6efff).lerp(new T.Color(0xffdfc0),warmth*.48);
-    skyFill.intensity=1.04-.18*warmth;
+    skyFill.intensity=.98-.21*warmth;
     slope.set(direction.x/direction.y,direction.z/direction.y);
     project(roof);
     roof.updateSun?.(direction,1);
@@ -102,8 +102,10 @@ export function landscape(scene,light,textures) {
       float v=.516+asin(d.y)*2.06;
       vec3 pano=texture2D(viewMap, vec2(u,clamp(v,.002,.993))).rgb;
       float hot=clamp((.8-sun.y)*1.85,0.,1.);
-      vec3 high=mix(vec3(.205,.48,.82),vec3(.046,.191,.458),smoothstep(.145,.93,d.y));
+      vec3 high=mix(vec3(.236,.519,.905),vec3(.063,.22,.51),smoothstep(.145,.93,d.y));
       vec3 sky=mix(pano,high,smoothstep(.788,1.,v));
+      float sunward=max(0.,dot(normalize(d.xz),normalize(sun.xz)));
+      sky+=vec3(.65,.62,.57)*pow(sunward,5.)*max(.0,.41-d.y)*smoothstep(-.06,.06,d.y);
       sky*=mix(vec3(1.),vec3(1.19,.835,.739),hot*.84);
       float k=max(0.,dot(d,sun));
       sky+=glow*(.16*pow(k,7.)+.35*pow(k,150.)+1.1*pow(k,1450.)+4.*smoothstep(.999975,.999993,k));
@@ -117,20 +119,20 @@ export function landscape(scene,light,textures) {
   const treeGeo=new T.PlaneGeometry(1,1);
   treeGeo.translate(0,.5,0);
   const trees=[
-    [-11,-9,12],[-6,-15,8],[3,-17,11],[12,-13,14],[18,-5,9],
-    [-19,1,10],[-19,12,8],[-14,19,7],[17,12,7],[24,12,9],
+    [-14,-10,13],[-7,-15,8],[3,-20,8],[13,-13,13],[21,-9,8],
+    [-24,-1,11],[-25,13,13],[-14,19,7],[19,15,4],[24,14,8],
     [28,0,14],[22,-17,11],[-24,-7,17],[-25,21,12],[-23,-18,12],
     [-10,-25,19],[3,-33,15],[23,-28,16],[15,-23,9]
   ];
   const mesh=new T.InstancedMesh(treeGeo,treeMat,trees.length);
   const tmp=new T.Object3D();
   trees.forEach(([x,z,size],i)=>{
-    tmp.position.set(x,-.52-Math.max(0,Math.hypot(x,z)-13)*.19,z);
+    tmp.position.set(x,-.7-Math.max(0,Math.hypot(x,z)-13)*.25,z);
     tmp.scale.set((i%3?-1:1)*size,size*(.62+.08*Math.sin(i*12)),1);
     tmp.rotation.y=Math.atan2(-x,-z);
     tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix);
     mesh.setColorAt(i,new T.Color().setScalar(.76+.12*Math.cos(i*27)));
   });
-  mesh.frustumCulled=false;scene.add(mesh);
+  mesh.castShadow=true;mesh.frustumCulled=false;scene.add(mesh);
   scene.fog=new T.FogExp2(0xe7e3cd,.012);
 }

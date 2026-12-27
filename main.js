@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {buildRoof} from './roof.js';
-import {installWalk} from './walk.js';
-import {buildSite} from './site.js';
-import {daylight,landscape} from './light.js';
-import {plant} from './garden.js';
-import {fieldSound} from './sound.js';
+import {buildRoof} from './roof.js?v=2';
+import {installWalk} from './walk.js?v=2';
+import {buildSite} from './site.js?v=2';
+import {daylight,landscape} from './light.js?v=2';
+import {plant} from './garden.js?v=2';
+import {fieldSound} from './sound.js?v=2';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#scene');
@@ -20,12 +20,14 @@ const camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.035,260);
 rig.add(camera);scene.add(rig);
 const views=[
   [-12.62,3.56,-1.16,.115],
-  [-5.05,.035,-1.52,.295],
+  [-5.36,.13,-1.489,.205],
   [0,-1.42,-Math.PI,1.38],
-  [.23,2.05,-.06,.27]
+  [0,-.8,-3.05,.023]
 ];
 const params=new URL(location.href).searchParams;
-const start=views[Number(params.get('view')??1)]||views[1];
+let activeView=Number(params.get('view')??1);
+if(!views[activeView])activeView=1;
+const start=views[activeView];
 rig.position.set(start[0],0,start[1]);
 camera.position.set(0,1.62,0);
 camera.rotation.set(start[3],start[2],0,'YXZ');
@@ -64,13 +66,14 @@ function moveTime(increment) {
 sun.oninput=()=>moveTime(0);
 clock(+sun.value);
 light.set(+sun.value,roof);
+roof.capture(renderer);
 const hint=$('#hint');
 if(/Oculus|Quest/i.test(navigator.userAgent))hint.textContent='Left stick to walk  ·  Right stick to turn  ·  Trigger to teleport';
 else if(matchMedia('(pointer:coarse)').matches)hint.textContent='Drag to look  ·  Slide a second finger to walk';
 const fade=()=>hint.classList.add('fade');
 function menu(open){spots.hidden=!open;$('#location').setAttribute('aria-expanded',String(open));}
 const walk=installWalk({renderer,scene,rig,camera,canvas,...site,
-  onStep:sound.walk,onTime:moveTime,
+  onStep:sound.walk,onTime:moveTime,onView:offset=>setView(activeView+offset),
   onState(value){
     if(value==='moving')fade();
     if(value==='entered'){
@@ -104,8 +107,12 @@ $('#location').onclick=()=>menu(spots.hidden);
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('.station'))menu(false);
 });
+function setView(index){
+  activeView=(index+views.length)%views.length;
+  walk.snapTo(...views[activeView]);menu(false);fade();
+}
 for(const btn of spots.querySelectorAll('button')){
-  btn.onclick=()=>{walk.snapTo(...views[+btn.dataset.stop]);menu(false);fade()};
+  btn.onclick=()=>setView(+btn.dataset.stop);
 }
 $('#full').hidden=!document.fullscreenEnabled;
 $('#full').onclick=async()=>{
@@ -121,9 +128,9 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){menu(false);if(document.body.classList.contains('quiet')&&!renderer.xr.isPresenting)toggleUI()}
   if(info.open || renderer.xr.isPresenting || e.ctrlKey || e.metaKey || e.altKey)return;
   if(e.code==='KeyH')toggleUI();
-  if(e.code==='KeyR')walk.reset();
+  if(e.code==='KeyR')setView(views.indexOf(start));
   if(e.key==='['||e.key===']')moveTime(e.key==='['?-.5:.5);
-  if(/^[1-4]$/.test(e.key))walk.snapTo(...views[+e.key-1]);
+  if(/^[1-4]$/.test(e.key))setView(+e.key-1);
 });
 vr.onclick=async()=>{
   vr.disabled=true;$('#status').hidden=true;vr.querySelector('span').textContent='Opening…';

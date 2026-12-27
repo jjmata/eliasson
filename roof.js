@@ -112,6 +112,12 @@ function makeFrame() {
     steel.tube([pt(lowY-.086),pt(lowY-.067),pt(lowY-.025)],
       [.05,.063,.057],12,steelTint,false);
   }
+
+  // The opening has a rolled lip above the diagrid and a lower compression ring.
+  const rim = Array.from({length:SEGMENTS*3+1},(_,i)=>shell(i/3,ROWS));
+  steel.tube(rim,.031,8,steelTint);
+  steel.tube(rim.map(v=>v.clone().add(new V(0,-.095,0))),.029,8,clamp);
+  steel.tube(Array.from({length:SEGMENTS+1},(_,i)=>shell(i,0)),.025,8,clamp);
   // Slender glazing bars and a pair of crossing, tapered families of braces.
   for (let i=0;i<SEGMENTS;i++) {
     const bottom = shell(i,0), top = shell(i,ROWS);
@@ -233,6 +239,8 @@ const steelShader = common + `
 const paneShader = common + `
   varying vec2 vUV;
   varying vec2 vEdge;
+  uniform samplerCube landscapeProbe;
+  uniform float reflectionMix;
   void main() {
     vec3 view=normalize(cameraPosition-vWorld);
     vec3 n=normalize(vNormal);
@@ -258,7 +266,14 @@ const paneShader = common + `
       t*=mix(vec3(1.),gain,(1.-outside)*smoothstep(.02,.34,altitude)*(1.-.76*pow(sunCos,14.)));
       gl_FragColor=vec4(.5*t*(1.-joint*.81),1.);
     #else
-      vec3 reflected=reflect(-view,n);
+      // Subtle warping of reflected lines around the edges of laminated panes.
+      vec3 warp=vec3(sin(vUV.x*6.28),sin(vUV.y*6.28),cos(vUV.y*6.28));
+      vec3 reflected=reflect(-view,normalize(n+warp*.004));
+      vec3 dir=reflected+vec3(.00001);
+      vec3 span=(sign(dir)*vec3(8.8,3.7,8.8)-vWorld+vec3(0.,3.7,0.))/dir;
+      float distanceToBox=min(span.x,min(span.y,span.z));
+      vec3 ray=vWorld+dir*distanceToBox-vec3(0.,2.15,0.);
+      vec3 probe=textureCube(landscapeProbe,normalize(ray),.45).rgb;
       float sky=smoothstep(-.055,.21,reflected.y);
       vec3 skyLight=mix(vec3(.89,.866,.78),vec3(.45,.68,.98),max(0.,reflected.y));
       vec3 reflection=mix(vec3(.25,.17,.115),skyLight,sky);
@@ -266,9 +281,13 @@ const paneShader = common + `
       float backLight=.056+.085*pow(sunCos,5.);
       vec3 scatter=vec3(.218,.064,.043)*altitude*altitude*(1.-outside);
       vec3 transmitted=filterColor*(scatter+backLight+.12*pow(sunCos,85.));
-      vec3 sheen=reflection*(.042+.27*grazing+.28*outside);
+      vec3 detail=pow(max(probe,vec3(.0001)),vec3(.58));
+      float edgeFresnel=.18+.32*grazing+.12*outside;
+      vec3 sheen=mix(reflection*(.042+.27*grazing+.28*outside),
+        (detail-.285)*edgeFresnel+reflection*(.045+.10*grazing+.085*outside),reflectionMix);
       vec3 glint=vec3(1.,.91,.73)*(.62*highlight+.44*pow(sunCos,880.));
-      vec3 outColor=transmitted+sheen+glint;
+      vec3 outColor=max(vec3(.0),transmitted+sheen+glint);
+      outColor+=.015*vec3(.45,.55,.7)*sin(vUV.x*3.14)*sin(vUV.y*3.14);
       vec3 rim=mix(vec3(.16,.125,.09),vec3(.66,.69,.68),outside);
       rim+=vec3(.17,.15,.13)*smoothstep(.001,.004,d);
       gl_FragColor=vec4(mix(outColor,rim,joint)*(.52+.48*light),1.);
@@ -281,7 +300,7 @@ export function buildRoof(scene) {
   const {geo,facets}=panes();
   const uniforms={
     sun:{value:new V(.27,.82,.5).normalize()},
-    light:{value:1},
+    light:{value:1},landscapeProbe:{value:null},reflectionMix:{value:0},
   };
   const frame=new THREE.Group();
   frame.name='Stainless steel diagrid and twelve pillars';
@@ -310,5 +329,18 @@ export function buildRoof(scene) {
     uniforms.sun.value.copy(direction).normalize();
     uniforms.light.value=Math.max(0,Math.min(1,strength));
   }
-  return {frame,glass,columns,facets,ribs:steel.ribs,updateSun};
+  // One interior capture is enough for view-dependent reflections. Do this
+  // before entering XR, never once per eye or once per frame.
+  function capture(renderer) {
+    const probe=new THREE.WebGLCubeRenderTarget(384,{
+      generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter,
+      colorSpace:THREE.SRGBColorSpace
+    });
+    const cube=new THREE.CubeCamera(.05,240,probe);
+    cube.position.set(0,2.15,0);
+    cube.update(renderer,scene);
+    uniforms.landscapeProbe.value=probe.texture;
+    uniforms.reflectionMix.value=1;
+  }
+  return {frame,glass,columns,facets,ribs:steel.ribs,updateSun,capture};
 }

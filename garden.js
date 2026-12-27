@@ -138,7 +138,7 @@ export function plant(scene, ground, clear) {
     }
     geo.setIndex(data.ix);
     const mesh=new THREE.Mesh(geo,material);
-    mesh.name=name;
+    mesh.name=name;mesh.castShadow=data!==contact;
     scene.add(mesh);
   }
 
@@ -240,7 +240,7 @@ export function plant(scene, ground, clear) {
       const y=ground(x,z);
       const drift=cos(.38*x-.2*z)+sin(.55*z+x*.06)+.62*sin(x*1.2+z*.5);
       const sun=THREE.MathUtils.smoothstep(radius,4,8);
-      const light=(.77+rand()*.46)*(.54+.46*sun);
+      const light=(.72+rand()*.54)*(.38+.62*sun);
       const near=edge<1.65 || radius<8;
       if(edge>.41 && rand()<.009 && rosettes<18) {
         const r=min(.89*edge,.34+.2*rand());
@@ -251,8 +251,8 @@ export function plant(scene, ground, clear) {
       }
       const shrub=drift+.65*rand()>1.19 && radius<14;
       const dry=drift+1.4*rand()<.6+sun*.42;
-      const r=min(edge*.85,.21+rand()*.18+(shrub?-.035:.03));
-      const h=r*(shrub?.86+rand()*.41:1.08+rand()*.66);
+      const r=min(edge*.89,.17+rand()*.28+(shrub?-.015:.05));
+      const h=(1-.57*THREE.MathUtils.smoothstep(z,4.4,6.55))*r*(shrub?.86+rand()*.41:1.08+rand()*.66);
       const theta=rand()*TAU;
       const layers=near?4:3;
       shadow(x,y,z,min(edge*.95,r*1.26),.84);
