@@ -14,7 +14,7 @@ export const spaces = [
     by:'Olafur Eliasson and Sebastian Behmann with Studio Olafur Eliasson',
     text:'Cross the footbridge and follow the brick arches to the water. Four overlapping cylinders form the building. From inside the public ground floor, openings in the walls frame the fjord.',
     source:'https://www.studiootherspaces.net/project/fjordenhus.html',
-    load:()=>import('./fjord.js?v=5')
+    load:()=>import('./fjord.js?v=6')
   },
   {
     id:'rainbow', title:'Your rainbow panorama', place:'Aarhus, Denmark', year:2011,
@@ -22,7 +22,7 @@ export const spaces = [
     by:'Olafur Eliasson',
     text:'Walk the full circle above the museum. Pick out a rooftop, keep it in sight and move along the glass. Watch the same city change color as you walk.',
     source:'https://www.aros.dk/en/aros-collection/olafur-eliasson-your-rainbow-panorama-2011/',
-    load:()=>import('./rainbow.js?v=5')
+    load:()=>import('./rainbow.js?v=6')
   },
   {
     id:'harpa', title:'Harpa Concert Hall', place:'Reykjavík, Iceland', year:2011,
@@ -30,7 +30,7 @@ export const spaces = [
     by:'Façades by Olafur Eliasson and Studio Olafur Eliasson with Henning Larsen Architects',
     text:'Stand beside the south façade and look up. The repeating forms are called quasi bricks. Walk along the foyer and see which glass faces catch the light as your angle changes.',
     source:'https://www.studiootherspaces.net/project/facades-of-harpa.html',
-    load:()=>import('./harpa.js?v=5')
+    load:()=>import('./harpa.js?v=6')
   }
 ];
 

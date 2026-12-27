@@ -338,10 +338,22 @@ export function build(scene,renderer){
     trim.box(j*4.6,-.03,41.28,4.57,.17,.24,0xbcb3a9);
     if(abs(j)>0)trim.bar([j*4.6,sea,41.1],[j*4.6,.42,41.1],.16,0x5f5442);
   }
-  for(let i=0;i<118;i++){
-    const a=i*TAU/118, r=234+random()*49, h=8+11*cos(3*a)+24*random();
-    town.orb(...point([0,0],r,a,sea-7),48,max(h,13),49,0x556957);
+  // Two softly lit treelines behind the viaduct. Sample both ends at
+  // the same azimuth to close the silhouette from every vantage point.
+  const ridges=batch();
+  for(let layer=0;layer<2;layer++){
+    const foliage=Float32Array.from({length:2048},()=>random());
+    ridges.patch(2048,2,(u,v)=>{
+      const a=TAU*u,k=Math.round(2048*u)%2048;
+      const n=foliage[k]+.58*foliage[(k+1)%2048];
+      const w=a+layer*.7;
+      const r=233+layer*83+11*sin(6*w)+v*(11+4*cos(13*a));
+      const h=9+layer*14+4.3*sin(3*w)+3.1*cos(8*w)+1.32*cos(24*w)+.77*sin(54*w)+2.1*n;
+      const c=new T.Color(layer?0x758c91:0x526956).toArray();
+      return [point([0,0],r,a,sea-2+v*(h+2)),u,v,c.map(value=>value*(.68+.31*v+.19*n+.13*sin(28*a)))];
+    });
   }
+  ridges.mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false);
   const townColors=[0xc58c6b,0xc5b6a3,0xaba096,0xba7659,0xd7d3c5,0x8c8883];
   for(let i=0;i<66;i++){
     const a=-1.35+i*.047;

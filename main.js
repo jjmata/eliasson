@@ -2,8 +2,8 @@ import * as T from 'three';
 import {installWalk} from './walk.js?v=5';
 import {fieldSound} from './sound.js?v=5';
 import {sunsetWalk,sunset,startHour} from './sunset.js?v=4';
-import {spaces,destination,linkTo} from './spaces.js?v=5';
-import {prepare,transition,unload} from './tour.js?v=5';
+import {spaces,destination,linkTo} from './spaces.js?v=6';
+import {prepare,transition,unload} from './tour.js?v=6';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#scene');

@@ -332,10 +332,17 @@ export function build(scene,renderer){
     const h=5+random()*8,w=6+random()*7;
     box(outside,buildings[i%7],x,-4.5+h/2,z,8,h,w);
     box(outside,0x535965,x,h-4.37,z,8.21,.32,w+.23);
+    box(outside,0x65777b,x+2,h-3.75,z,1.9,.93,2.2);
+    box(outside,0x3d5056,x-2,h-3.6,z+w*.28,.36,1.76,.43);
     for(let j=0;j<Math.floor(h/2.75);j++){
       const y=-2.5+j*2.75;
-      box(outside,0x405567,x+4.02,y,z,.1,1.18,w*.8);
-      box(outside,0x3d5268,x,y,z-Math.sign(z)*w*.5,6.7,1.18,.13);
+      for(let k=0;k<4;k++){
+        const shade=[0x273541,0x476071,0x384956,0x8a9aa2][(i*21+j*7+k*k)%4];
+        const px=x+(k-1.5)*1.91,pz=z-Math.sign(z)*w*.5;
+        box(outside,shade,x+4.01,y,z+(k-1.5)*w*.231,.1,1.37,w*.173);
+        box(outside,shade,px,y,pz,1.35,1.4,.13);
+        box(outside,0xc4c7c1,px,y-.719,pz,1.48,.085,.34);
+      }
     }
   }
   const hulls=[];
@@ -344,27 +351,38 @@ export function build(scene,renderer){
     for(let i=0;i<11;i++){
       const x=i*6-34,z=side*(42+random()),l=3+random();
       const p=V(x,-5.55,z-side*l);
+      const mast=3.3+random()*4.7;
+      const cabin=i%4===0?0xf1c041:i%4===1?0x728b93:0xe2deda;
+      panel(hulls,V(x-1.52,-5.63,z+side*l),V(x+1.52,-5.63,z+side*l),
+        V(x+1.61,-5.63,z-side*l*.5),V(x-1.61,-5.63,z-side*l*.5),0xc8b798);
+      panel(hulls,V(x-1.61,-5.63,z-side*l*.5),V(x+1.61,-5.63,z-side*l*.5),p,p,0xe7e2d8);
+      beam(V(x,mast,z),p,.031,0xb0ada5,outside);
       for(const sign of [-1,1]){
         const a=V(x+sign*1.52,-5.63,z+side*l);
         const b=V(x+sign*1.61,-5.63,z-side*l*.5);
         const c=V(x+sign*1.24,-6.62,z-side*l*.48);
         const d=V(x+sign*1.16,-6.62,z+side*l);
         panel(hulls,a,b,c,d,0xf8f7ec);panel(hulls,b,p,V(x,-6.6,z-side*l*.89),c,0xeae9df);
-        beam(V(x,6,z),a,.029,0xa5a29a,outside);beam(V(x,6,z),p,.031,0xb0ada5,outside);
+        beam(V(x,mast,z),a,.029,0xa5a29a,outside);
+        beam(a,b,.056,0x445a6d,outside);
+        beam(p,b,.056,0x445a6d,outside);
+        beam(a,V(x+sign*1.7,-5.72,side*47),.032,0x525152,outside);
       }
       box(outside,i%3?0xf0f1e9:0xecb825,x,-5.72,z+side*.69,2.9,.5,l*1.4);
-      box(outside,0xe2deda,x,-5.18,z+side*.7,2.44,.7,2.76);
+      box(outside,cabin,x,-5.18,z+side*.7,2.44,.7,2.76);
+      box(outside,0xedeeeb,x,-4.76,z+side*.7,2.53,.11,2.8);
+      for(const k of [-1,0,1])box(outside,0xd0cfc7,x+k*.82,-5.15,z-side*.69,.08,.4,.07);
       box(outside,0x334962,x,-5.14,z+side*.7,2.46,.36,2.77);
-      box(outside,0xc1c6c8,x,.52,z,.098,12,.098);
+      box(outside,0xc1c6c8,x,(mast-5.61)/2,z,.078,mast+5.61,.078);
       box(outside,0xdfe0d3,x,2.28,z,3,.057,.057);
-      box(outside,i%3?0x34608a:0xae3f32,x,-3.6,z+.95,.25,.27,3.3);
+      box(outside,i%3?0x34608a:0xae3f32,x,-3.6,z+side*1.49,.25,.27,3.15);
     }
   }
   surface(hulls,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
-  for(let i=0;i<200;i++){
+  for(let i=0;i<800;i++){
     const point=(k,s)=>{
-      const a=k*Math.PI/100;
-      const h=25+13*Math.sin(6*a)+7*Math.cos(15*a)+2.3*Math.cos(49*a);
+      const a=k*Math.PI/400;
+      const h=25+13*Math.sin(6*a)+7*Math.cos(15*a)+3.1*Math.cos(49*a)+1.2*Math.sin(97*a)+.88*Math.cos(221*a);
       const r=235+46*s+14*Math.cos(23*a);
       return V(r*Math.cos(a),-8+h*s,r*Math.sin(a));
     };
@@ -384,8 +402,8 @@ export function build(scene,renderer){
   const views=[
     [1.53,11.87,.43,.296],
     [-2.25,6.84,2.04,.47],
-    [.87,-8.35,-2.67,.25],
-    [-1.4,21.9,Math.PI,-.12]
+    [-2.28,5.63,.045,.267],
+    [-3.2,19.25,Math.PI+.37,-.103]
   ];
   function teleportTarget(x,z){
     if(x< -6.78||x>7.6||Math.abs(z)>23.55)return false;

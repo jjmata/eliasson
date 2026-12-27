@@ -56,6 +56,9 @@ for(let index=1;index<spaces.length;index++){
     world.scene.traverse(o=>{
       if(!o.isMesh)return;
       meshes++;
+      if(o.material.blending===T.MultiplyBlending){
+        assert.equal(o.material.premultipliedAlpha,true,'Three.js requires premultiplied alpha for colored filters');
+      }
       for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
       if(o.isInstancedMesh)assert.ok(o.instanceMatrix.array.every(Number.isFinite));
     });

@@ -171,7 +171,7 @@ function gallery(scene, uniforms){
     return mesh;
   };
   surface(geo(deck),deckShader).castShadow=true;
-  surface(glass,glassShader,{transparent:true,depthWrite:false,defines:{FILTER:1},blending:T.MultiplyBlending},10);
+  surface(glass,glassShader,{transparent:true,depthWrite:false,defines:{FILTER:1},premultipliedAlpha:true,blending:T.MultiplyBlending},10);
   surface(glass,glassShader,{transparent:true,depthWrite:false,blending:T.AdditiveBlending},11);
 }
 

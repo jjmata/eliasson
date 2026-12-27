@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {spaces} from './spaces.js?v=5';
+import {spaces} from './spaces.js?v=6';
 import {northernLight} from './north.js?v=5';
 
 // The headset, its reference space and both controller objects outlive each
