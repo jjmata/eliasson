@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vertical Panorama Pavilion · Sonoma</title>
+<meta name="theme-color" content="#1f241e">
+<meta name="description" content="An independent, walkable WebXR study of the Vertical Panorama Pavilion by Olafur Eliasson and Sebastian Behmann, Studio Other Spaces.">
+<link rel="icon" href="aperture.svg">
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-label="Interactive pavilion. Drag to look around. Use W, A, S, D or the arrow keys to walk."></canvas>
+<header>
+  <div class="identity"><img src="aperture.svg" alt=""><div><h1>Vertical Panorama Pavilion</h1><span>Sonoma, California <b>·</b> 2022</span></div></div>
+  <nav>
+    <button id="sound" aria-label="Turn on sound" title="Sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9a4.5 4.5 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg>
+    </button>
+    <button id="about" aria-label="About and controls" title="About and controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4" stroke-width="2"/></svg></button>
+    <button id="vr" disabled><svg viewBox="0 0 24 24"><path d="M2 9q.2-3 3-3h14q2.8 0 3 3v6q0 3-3 3h-2q-1.6 0-3-2l-1-1q-1-1-2 0l-1 1q-1.4 2-3 2H5q-3 0-3-3z"/><path d="M6 11h1m10 0h1"/></svg><span>Enter VR</span></button>
+  </nav>
+</header>
+<footer>
+  <p id="hint">Drag to look around <b>·</b> WASD to walk</p>
+  <div class="dock">
+    <div class="station">
+      <button id="location" aria-expanded="false" aria-controls="spots">
+        <svg viewBox="0 0 24 24"><path d="M19 10c0 4.5-7 11-7 11S5 14.5 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span>Viewpoints</span><svg class="caret" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+      <div id="spots" hidden>
+        <button data-stop="0">Garden path</button><button data-stop="1">Under the canopy</button>
+        <button data-stop="2">The oculus</button><button data-stop="3">Tasting lounge</button>
+      </div>
+    </div>
+    <label for="sun" title="Change the position of the sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
+      <input id="sun" type="range" aria-label="Time of day" min="9" max="17.5" step=".25" value="14.5">
+      <output for="sun" id="clock">2:30 PM</output>
+    </label>
+    <button id="full" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+  </div>
+</footer>
+<button hidden id="restore" aria-label="Show controls">Show controls</button>
+<div id="status" role="status" hidden></div>
+<dialog id="info">
+  <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  <small>The Donum Estate, Sonoma</small>
+  <h2>Vertical Panorama Pavilion</h2>
+  <p>Studio Other Spaces<br>Olafur Eliasson &amp; Sebastian Behmann, 2022</p>
+  <p>Look up through 832 panes of glass. The colors form a calendar of the vineyard’s sunlight, wind, temperature and humidity. Move the sun to watch their light cross the walls.</p>
+  <h3>Quest 3</h3>
+  <p>Walk with the left stick. Turn with the right. Hold a trigger to aim at the path, then release to teleport. Use X and A to move the sun.</p>
+  <h3>Screen</h3>
+  <p>Drag to look. Walk with WASD or the arrow keys. On touchscreens, hold one finger down and slide a second to walk. Press H to hide the controls.</p>
+  <p class="credit">An independent interpretation based on published plans and photographs. The site, glass layout and light are approximations.</p>
+  <div class="links"><a href="https://www.studiootherspaces.net/project/vertical_panorama.html" target="_blank" rel="noopener">Original project</a><a href="https://github.com/jjmata/eliasson" target="_blank" rel="noopener">Source code</a></div>
+</dialog>
+<div id="loader"><img src="aperture.svg" alt=""><p>Loading the pavilion…</p></div>
+<script type="module">
+import('./main.js').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
+</script>
+</body></html>
