@@ -1,10 +1,12 @@
 import * as T from 'three';
-import {buildRoof} from './roof.js?v=2';
-import {installWalk} from './walk.js?v=2';
-import {buildSite} from './site.js?v=2';
-import {daylight,landscape} from './light.js?v=2';
-import {plant} from './garden.js?v=2';
-import {fieldSound} from './sound.js?v=2';
+import {buildRoof} from './roof.js?v=3';
+import {installWalk} from './walk.js?v=3';
+import {buildSite} from './site.js?v=3';
+import {daylight,landscape} from './light.js?v=3';
+import {plant} from './garden.js?v=3';
+import {fieldSound} from './sound.js?v=3';
+
+import {sunsetWalk,sunset,startHour} from './sunset.js?v=3';
 
 const $=selector=>document.querySelector(selector);
 const canvas=$('#scene');
@@ -43,44 +45,90 @@ const light=daylight(scene,renderer);
 landscape(scene,light,{valley,oak});
 const roof=buildRoof(scene);
 const site=buildSite(scene,light.glazing,roof,{gravel});
-const garden=plant(scene,site.ground,site.clear);
+const garden=plant(scene,site.ground,site.clear,light.outdoor);
 const sound=fieldSound();
 const sun=$('#sun'),vr=$('#vr'),spots=$('#spots'),info=$('#info');
-let dirty=false,hideMessage;
+const time=sunsetWalk(params.get('sunset')!=='0');
+const play=$('#play');
+sun.max=String(sunset);
+let hideMessage,lastMinute=-1,lastSecond=-1,lastRendered=-1;
 function notify(message){
   clearTimeout(hideMessage);
   $('#status').textContent=message;
   $('#status').hidden=false;
   hideMessage=setTimeout(()=>$('#status').hidden=true,6000);
 }
-function clock(hour) {
-  const h=Math.floor(hour);
-  $('#clock').textContent=(h%12||12)+':'+String(Math.round((hour-h)*60)).padStart(2,'0')+(h>=12?' PM':' AM');
-  sun.setAttribute('aria-valuetext',$('#clock').textContent);
+function showTime(){
+  const minute=Math.round(time.hour*60);
+  const remaining=Math.ceil(time.remaining/1000);
+  if(minute!==lastMinute){
+    const h=Math.floor(minute/60);
+    $('#clock').textContent=(h%12||12)+':'+String(minute%60).padStart(2,'0')+(h>=12?' PM':' AM');
+    sun.setAttribute('aria-valuetext',$('#clock').textContent);
+    lastMinute=minute;
+  }
+  if(lastSecond!==remaining){
+    $('#remaining').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+    lastSecond=remaining;
+    sun.value=String(time.hour);
+  }
+  const state=time.playing?'Pause':time.hour>=sunset?'Replay':time.hour>startHour?'Resume':'Play';
+  if(play.dataset.state!==state){
+    play.dataset.state=state;
+    play.title=state+' sunset';
+    play.setAttribute('aria-label',state+' sunset');
+    $('#playLabel').textContent=state==='Replay'?'Replay':'Sunset';
+    $('#remaining').hidden=state==='Replay';
+  }
 }
-function moveTime(increment) {
-  let t=+sun.value+increment;
-  if(t>+sun.max)t=+sun.min;if(t<+sun.min)t=+sun.max;
-  sun.value=String(t);clock(t);dirty=true;
+function refresh(force=false){
+  if(time.hour!==lastRendered || force){
+    light.set(time.hour,roof,force || !time.playing);
+    lastRendered=time.hour;
+  }
+  showTime();
 }
-sun.oninput=()=>moveTime(0);
-clock(+sun.value);
-light.set(+sun.value,roof);
+function seek(hour){
+  time.seek(hour);
+  lastSecond=-1;
+  showTime();
+}
+function moveTime(increment){
+  const t=time.hour+increment;
+  seek(increment>0 && time.hour>=sunset?9:increment<0 && time.hour<=9?sunset:t);
+}
+function toggleSunset(){
+  time.toggle();
+  lastSecond=-1;
+  showTime();
+}
+play.onclick=toggleSunset;
+sun.oninput=()=>seek(+sun.value);
+sun.onkeydown=e=>{
+  if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(e.key)){
+    e.preventDefault();
+    seek(time.hour+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)/12);
+  }
+};
+document.addEventListener('visibilitychange',()=>time.suspend());
+refresh(true);
 roof.capture(renderer);
 const hint=$('#hint');
-if(/Oculus|Quest/i.test(navigator.userAgent))hint.textContent='Left stick to walk  ·  Right stick to turn  ·  Trigger to teleport';
+if(/Oculus|Quest/i.test(navigator.userAgent))hint.textContent='Right grip for sunset  ·  Left stick to walk  ·  Trigger to teleport';
 else if(matchMedia('(pointer:coarse)').matches)hint.textContent='Drag to look  ·  Slide a second finger to walk';
 const fade=()=>hint.classList.add('fade');
 function menu(open){spots.hidden=!open;$('#location').setAttribute('aria-expanded',String(open));}
 const walk=installWalk({renderer,scene,rig,camera,canvas,...site,
-  onStep:sound.walk,onTime:moveTime,onView:offset=>setView(activeView+offset),
+  onSunset:toggleSunset,onStep:sound.walk,onTime:moveTime,onView:offset=>setView(activeView+offset),
   onState(value){
     if(value==='moving')fade();
     if(value==='entered'){
+      time.enterVR();
       menu(false);document.body.classList.add('quiet');
       $('#restore').hidden=true;
     }
     if(value==='ended'){
+      time.suspend();
       document.body.classList.remove('quiet');
       resize();
     }
@@ -127,6 +175,9 @@ $('#restore').onclick=toggleUI;
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){menu(false);if(document.body.classList.contains('quiet')&&!renderer.xr.isPresenting)toggleUI()}
   if(info.open || renderer.xr.isPresenting || e.ctrlKey || e.metaKey || e.altKey)return;
+  if(e.code==='Space' && !e.repeat && !e.target.closest('button,input,a')){
+    e.preventDefault();toggleSunset();
+  }
   if(e.code==='KeyH')toggleUI();
   if(e.code==='KeyR')setView(views.indexOf(start));
   if(e.key==='['||e.key===']')moveTime(e.key==='['?-.5:.5);
@@ -147,7 +198,10 @@ let last=0,ready=false;
 renderer.setAnimationLoop(now=>{
   const delta=Math.max(0,Math.min((now-last)*.001,.075));last=now;
   if(!info.open)walk.update(delta);
-  if(dirty){light.set(+sun.value,roof);dirty=false}
+  const session=renderer.xr.getSession();
+  if(!ready || (session ? session.visibilityState!=='visible' : document.hidden))time.suspend();
+  else time.sample(performance.now());
+  refresh();
   garden.update(now*.001);
   renderer.render(scene,camera);
   if(!ready){

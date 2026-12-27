@@ -4,6 +4,12 @@
 
 An independent open-source study of the 2022 Vertical Panorama Pavilion at The Donum Estate in California, designed by **Studio Other Spaces — Olafur Eliasson and Sebastian Behmann** with Signum Architecture as local architect. This is an unofficial interpretation and has no affiliation with the artists, studio or estate.
 
+## Ten minutes to sunset
+
+The last three hours of a representative August day play once at 18× speed, from about 4:50 pm to 7:50 pm. The sequence starts over on first entering VR unless you’ve already adjusted playback. It holds the last light until you replay it.
+
+Squeeze the **right grip** on Quest, press **Space** on the canvas, or use the **Sunset** button to pause, resume or replay. Changing the hour manually pauses playback. To start in the original [daylight view](https://jjmata.github.io/eliasson/?sunset=0), add `?sunset=0` to the URL.
+
 ## Visiting
 
 On Quest 3, open the HTTPS link directly in Meta Quest Browser and choose **Enter VR**. Stay within your physical play area. Hold either trigger to aim at the ground, then release on a white ring to teleport. Use the left stick to walk and the right stick to turn 30 degrees. X moves the sun earlier and A moves it later. Y and B cycle through the viewpoints. Exit using the browser's system controls.
@@ -15,9 +21,10 @@ On a screen, drag to look around. Walk with WASD or the arrow keys and use Shift
 The root is a static site. Run `python3 -m http.server 8000` in the repository and visit localhost on a development computer. Use an HTTPS origin for immersive access from a headset. No package installation, API credentials, tracking or outside asset requests are needed.
 
 - `roof.js` constructs the 14.5 m canopy, 832 glass panels, 12 supports and intertwined steel ribs.
-- `light.js` projects the same mesh into a light-space texture when the sun moves. Opaque shadow maps are also updated only on those changes. A single interior reflection probe is captured at startup.
+- `light.js` renders the glass and steel into a shared light filter on the GPU. The filter and opaque shadows are updated at staggered intervals during playback. A single interior reflection probe is captured at startup.
 - `site.js` generates the clay retaining walls, hillside, furniture and collision boundaries from a floor plan in meters. `garden.js` builds the planting and wind animation.
 - `walk.js` handles WebXR, room-scale poses, teleport, snap turns, desktop and touch. `sound.js` synthesizes wind and footsteps locally.
+- `sunset.js` computes the sun position and playback time. Run `node --test sunset.test.mjs` with Node 22 or newer to check the timeline.
 - `main.js` connects these to the viewer.
 
 ## Interpretation and references

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f241e">
 <meta name="description" content="An independent, walkable WebXR study of the Vertical Panorama Pavilion by Olafur Eliasson and Sebastian Behmann, Studio Other Spaces.">
 <link rel="icon" href="aperture.svg">
-<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="viewer.css?v=3">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -26,7 +26,7 @@
   <p id="hint">Drag to look around <b>·</b> WASD to walk</p>
   <div class="dock">
     <div class="station">
-      <button id="location" aria-expanded="false" aria-controls="spots">
+      <button id="location" aria-label="Viewpoints" aria-expanded="false" aria-controls="spots">
         <svg viewBox="0 0 24 24"><path d="M19 10c0 4.5-7 11-7 11S5 14.5 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
         <span>Viewpoints</span><svg class="caret" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
       </button>
@@ -35,8 +35,12 @@
         <button data-stop="2">The oculus</button><button data-stop="3">Tasting lounge</button>
       </div>
     </div>
+    <button id="play" type="button" aria-label="Pause sunset" title="Pause sunset" data-state="Pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" stroke-width="3"/><path class="start" d="m6 4 13 8-13 8Z" fill="currentColor"/><path class="replay" d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+      <span id="playLabel">Sunset</span><span id="remaining">10:00</span>
+    </button>
     <label for="sun" title="Change the position of the sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
-      <input id="sun" type="range" aria-label="Time of day" min="9" max="17.5" step=".25" value="14.5">
+      <input id="sun" type="range" aria-label="Time of day" min="9" max="20" step="any" value="14.5">
       <output for="sun" id="clock">2:30 PM</output>
     </label>
     <button id="full" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
@@ -49,16 +53,16 @@
   <small>The Donum Estate, Sonoma</small>
   <h2>Vertical Panorama Pavilion</h2>
   <p>Studio Other Spaces<br>Olafur Eliasson &amp; Sebastian Behmann, 2022</p>
-  <p>Look up through 832 panes of glass. The colors form a calendar of the vineyard’s sunlight, wind, temperature and humidity. Move the sun to watch their light cross the walls.</p>
+  <p>Look up through 832 panes of glass. The colors form a calendar of the vineyard’s sunlight, wind, temperature and humidity. Watch the last three hours of a summer day in ten minutes. Pause to hold the light or replay at sunset.</p>
   <h3>Quest 3</h3>
-  <p>Walk with the left stick. Turn with the right. Hold a trigger to aim at the path, then release to teleport. Use X and A to move the sun. Y and B cycle through viewpoints.</p>
+  <p>Walk with the left stick. Turn with the right. Hold a trigger to aim at the path, then release to teleport. Squeeze the right grip to pause, resume or replay sunset. Use X and A for manual time changes. Y and B cycle through viewpoints.</p>
   <h3>Screen</h3>
-  <p>Drag to look. Walk with WASD or the arrow keys. On touchscreens, hold one finger down and slide a second to walk. Press H to hide the controls.</p>
+  <p>Press Space or use the sunset control to pause, resume or replay. Moving the slider pauses playback. Drag to look. Walk with WASD or the arrow keys. On touchscreens, hold one finger down and slide a second to walk. Press H to hide the controls.</p>
   <p class="credit">An independent interpretation based on published plans and photographs. The site, glass layout and light are approximations.</p>
   <div class="links"><a href="https://www.studiootherspaces.net/project/vertical_panorama.html" target="_blank" rel="noopener">Original project</a><a href="https://github.com/jjmata/eliasson" target="_blank" rel="noopener">Source code</a></div>
 </dialog>
 <div id="loader"><img src="aperture.svg" alt=""><p>Loading the pavilion…</p></div>
 <script type="module">
-import('./main.js?v=2').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
+import('./main.js?v=3').catch(e=>{console.error(e);document.querySelector('#loader p').textContent='Unable to open the walk. '+e.message});
 </script>
 </body></html>

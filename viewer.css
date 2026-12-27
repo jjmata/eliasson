@@ -66,3 +66,17 @@ footer{padding:0 3px max(20px,env(safe-area-inset-bottom))}#hint{text-align:cent
 }
 @media(max-width:386px){#full{display:none}label{border-right:0}h1{font-size:22px}input{width:20vw}}
 @media(max-height:510px){header{flex-direction:row;padding:15px 20px}footer{padding-bottom:12px}#hint{display:none}}
+#play{gap:7px;color:#ffe4b5}
+#play svg{width:18px;height:18px}
+#play svg path{display:none}
+#play[data-state=Pause] .pause,#play[data-state=Play] .start,#play[data-state=Resume] .start,#play[data-state=Replay] .replay{display:block}
+#remaining{font-size:14px;min-width:39px;font-variant-numeric:tabular-nums;color:white}
+@media(max-width:700px){
+  #location span,#location .caret,label svg{display:none}
+  #playLabel{display:none}
+  .dock button{padding:0 9px}
+  input{width:min(32vw,145px)}
+  #play{gap:4px}
+}
+@media(max-width:440px){#full{display:none}label{border-right:none}input{width:28vw}}
+@media(max-width:340px){#remaining{display:none}input{width:25vw}}

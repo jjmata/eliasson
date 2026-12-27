@@ -107,7 +107,7 @@ function fieldNotes() {
   return texture;
 }
 
-export function plant(scene, ground, clear) {
+export function plant(scene, ground, clear, outdoor) {
   const rand=rng(203577), TAU=2*Math.PI;
   const {cos,sin,min,max}=Math;
   const time={value:0};
@@ -138,6 +138,7 @@ export function plant(scene, ground, clear) {
     }
     geo.setIndex(data.ix);
     const mesh=new THREE.Mesh(geo,material);
+    if (outdoor && data!==contact) material.color=outdoor;
     mesh.name=name;mesh.castShadow=data!==contact;
     scene.add(mesh);
   }
